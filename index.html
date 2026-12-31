@@ -1,0 +1,848 @@
+index.html
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>梁未安 · 网页版</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+    color: #222;
+    background:
+      linear-gradient(180deg,
+        #ffdcec 0%,
+        #f3d7f7 28%,
+        #e7ddfa 58%,
+        #d9e9f4 100%);
+    min-height: 100vh;
+    padding-bottom: calc(76px + env(safe-area-inset-bottom));
+  }
+  button, input, textarea { font: inherit; }
+  button { cursor: pointer; }
+  .app { max-width: 960px; margin: 0 auto; }
+  .topbar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 16px;
+    background: rgba(255, 255, 255, .34);
+    backdrop-filter: blur(14px);
+    position: sticky;
+    top: 0;
+    z-index: 20;
+  }
+  .back {
+    width: 34px; height: 34px;
+    border: 0;
+    background: transparent;
+    color: #333;
+    font-size: 24px;
+    line-height: 1;
+  }
+  .top-title {
+    flex: 1;
+    font-size: 24px;
+    font-weight: 800;
+    letter-spacing: .5px;
+  }
+  .pill {
+    border: 0;
+    color: #fff;
+    padding: 10px 18px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #f472b6, #a78bfa);
+    font-weight: 700;
+    box-shadow: 0 6px 18px rgba(196, 113, 224, .25);
+  }
+  .heart-btn {
+    width: 58px;
+    height: 42px;
+    border: 1px solid rgba(255,255,255,.8);
+    border-radius: 999px;
+    background: rgba(255,255,255,.75);
+    font-size: 20px;
+  }
+  .page { display: none; padding: 18px 16px 28px; }
+  .page.active { display: block; }
+  .hero-card, .card {
+    background: rgba(255,255,255,.78);
+    border: 1px solid rgba(255,255,255,.9);
+    border-radius: 28px;
+    box-shadow: 0 12px 34px rgba(142, 112, 190, .14);
+  }
+  .hero-card { padding: 34px 26px 22px; }
+  .hero-title {
+    display: flex;
+    align-items: baseline;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+  .hero-title strong {
+    font-size: clamp(42px, 11vw, 64px);
+    letter-spacing: 3px;
+  }
+  .hero-title span {
+    color: #ef6478;
+    font-size: clamp(26px, 7vw, 40px);
+    font-weight: 500;
+  }
+  .hero-tag {
+    display: inline-block;
+    margin-top: 22px;
+    padding: 13px 22px;
+    border-radius: 999px;
+    color: #9b4d96;
+    background: #fbd9ec;
+    font-size: 18px;
+    font-weight: 700;
+  }
+  .rainbow-line {
+    height: 7px;
+    margin-top: 22px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #f87171, #fbbf24, #86efac, #60a5fa, #a78bfa);
+  }
+  .version-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    margin: 18px 0;
+  }
+  .version-btn {
+    min-height: 66px;
+    border: 0;
+    border-radius: 999px;
+    background: rgba(255,255,255,.72);
+    color: #666;
+    font-size: 20px;
+    font-weight: 700;
+    box-shadow: 0 8px 22px rgba(142, 112, 190, .1);
+  }
+  .version-btn.active {
+    color: #fff;
+    background: linear-gradient(135deg, #f472b6, #a78bfa);
+  }
+  .card { padding: 24px; margin-bottom: 18px; }
+  .meta { color: #777; font-size: 15px; }
+  .post-title { margin: 14px 0 4px; font-size: 28px; line-height: 1.25; }
+  .en-title { color: #b57edc; font-size: 19px; font-style: italic; }
+  .post-text { margin: 16px 0; font-size: 18px; line-height: 1.75; }
+  .actions { display: flex; gap: 12px; flex-wrap: wrap; }
+  .action {
+    min-width: 64px;
+    padding: 11px 16px;
+    border: 0;
+    border-radius: 999px;
+    color: #777;
+    background: #f3e8ff;
+    font-weight: 700;
+  }
+  .section-title { margin: 26px 0 14px; font-size: 22px; font-weight: 800; }
+  .note-card {
+    position: relative;
+    padding: 20px 20px 20px 28px;
+    margin-bottom: 14px;
+    border-radius: 20px;
+    background: rgba(255,255,255,.72);
+    font-size: 18px;
+    line-height: 1.65;
+  }
+  .note-card::before {
+    content: "";
+    position: absolute;
+    left: 10px;
+    top: 16px;
+    bottom: 16px;
+    width: 5px;
+    border-radius: 999px;
+    background: linear-gradient(180deg, #f472b6, #a78bfa);
+  }
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    padding: 22px 10px;
+    text-align: center;
+  }
+  .stat b { display: block; font-size: 30px; }
+  .stat span { color: #777; font-size: 15px; }
+  .bottom-nav {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 30;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    padding: 10px 8px calc(10px + env(safe-area-inset-bottom));
+    background: rgba(255,255,255,.88);
+    backdrop-filter: blur(16px);
+    border-top: 1px solid rgba(220, 180, 230, .35);
+  }
+  .nav-btn {
+    border: 0;
+    background: transparent;
+    color: #777;
+    font-size: 13px;
+    line-height: 1.4;
+  }
+  .nav-btn .icon { display: block; font-size: 23px; }
+  .nav-btn.active { color: #db2777; font-weight: 800; }
+  .center-title { text-align: center; margin: 18px 0 24px; font-size: 32px; }
+  .nine-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+  }
+  .grid-cell {
+    aspect-ratio: 1 / 1.05;
+    border: 0;
+    border-radius: 26px;
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    font-size: 30px;
+    font-weight: 700;
+    box-shadow: 0 10px 24px rgba(120, 100, 170, .12);
+  }
+  .grid-cell small { font-size: 34px; }
+  .g1 { background: linear-gradient(135deg, #fda4af, #f9a8d4); }
+  .g2 { background: linear-gradient(135deg, #fde68a, #fdba74); }
+  .g3 { background: linear-gradient(135deg, #fda4af, #f472b6); }
+  .g4 { background: linear-gradient(135deg, #d8b4fe, #c084fc); }
+  .g5 { background: linear-gradient(135deg, #c4b5fd, #a78bfa); }
+  .g6 { background: linear-gradient(135deg, #bae6fd, #7dd3fc); }
+  .g7 { background: linear-gradient(135deg, #99f6e4, #5eead4); }
+  .g8 { background: linear-gradient(135deg, #bbf7d0, #86efac); }
+  .g9 { background: linear-gradient(135deg, #fef08a, #fde047); }
+  .player-card { text-align: center; padding: 34px 24px; }
+  .disc {
+    width: 130px;
+    height: 130px;
+    margin: 0 auto 22px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 52px;
+    color: #fff;
+    background: conic-gradient(#f9a8d4, #c4b5fd, #a7f3d0, #fde68a, #f9a8d4);
+  }
+  .player-name { font-size: 24px; }
+  .player-name b { color: #c9962e; }
+  .play-row {
+    margin-top: 22px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 16px;
+  }
+  .play-btn {
+    width: 52px; height: 52px;
+    border: 0;
+    border-radius: 50%;
+    color: #fff;
+    background: linear-gradient(135deg, #f472b6, #a78bfa);
+    font-size: 22px;
+  }
+  .bars { display: flex; gap: 5px; align-items: end; height: 34px; }
+  .bars i {
+    width: 6px;
+    height: 22px;
+    border-radius: 3px;
+    background: #f9a8d4;
+    animation: none;
+  }
+  .playing .bars i { animation: bounce .8s ease-in-out infinite; }
+  .playing .bars i:nth-child(2) { animation-delay: .12s; }
+  .playing .bars i:nth-child(3) { animation-delay: .24s; }
+  .playing .bars i:nth-child(4) { animation-delay: .36s; }
+  .playing .bars i:nth-child(5) { animation-delay: .48s; }
+  @keyframes bounce {
+    0%, 100% { height: 12px; }
+    50% { height: 34px; }
+  }
+  .track-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 18px;
+    margin-bottom: 14px;
+    border-radius: 22px;
+    background: rgba(255,255,255,.74);
+  }
+  .flower {
+    width: 42px; height: 42px;
+    flex: 0 0 42px;
+    border-radius: 14px;
+    color: #fff;
+    background: linear-gradient(135deg, #c4b5fd, #a78bfa);
+    display: grid;
+    place-items: center;
+    font-size: 22px;
+  }
+  .track-info { flex: 1; min-width: 0; }
+  .track-info b { color: #c9962e; }
+  .track-info div { margin-top: 5px; color: #888; font-size: 14px; }
+  .like-btn {
+    min-width: 62px;
+    padding: 10px 14px;
+    border: 0;
+    border-radius: 999px;
+    color: #fff;
+    background: linear-gradient(135deg, #f472b6, #a78bfa);
+  }
+  .notice {
+    padding: 20px;
+    border-radius: 22px;
+    color: #666;
+    background: rgba(255,255,255,.62);
+    text-align: center;
+    line-height: 1.7;
+  }
+  .form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr auto;
+    gap: 12px;
+    align-items: center;
+  }
+  input, textarea {
+    width: 100%;
+    border: 0;
+    outline: none;
+    border-radius: 18px;
+    padding: 16px;
+    color: #333;
+    background: rgba(255,255,255,.9);
+    box-shadow: inset 0 0 0 1px rgba(216,180,254,.25);
+  }
+  textarea { min-height: 120px; resize: vertical; }
+  .send-btn, .unlock-btn, .save-btn, .publish-btn {
+    border: 0;
+    color: #fff;
+    font-weight: 800;
+    background: linear-gradient(135deg, #f472b6, #a78bfa);
+    box-shadow: 0 10px 24px rgba(196, 113, 224, .25);
+  }
+  .send-btn { padding: 16px 24px; border-radius: 999px; }
+  .unlock-btn, .save-btn, .publish-btn {
+    width: 100%;
+    padding: 18px;
+    border-radius: 999px;
+    margin-top: 18px;
+    font-size: 19px;
+  }
+  .login-note {
+    padding: 28px 20px;
+    border-radius: 26px;
+    color: #dc2626;
+    background: rgba(255,255,255,.76);
+    text-align: center;
+    font-size: 24px;
+    font-weight: 800;
+    line-height: 1.5;
+  }
+  .field-label { margin: 18px 0 8px; font-weight: 700; }
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+  .type-row, .pin-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+  }
+  .pin-row { grid-template-columns: 1fr 1fr; }
+  .type-btn, .pin-btn {
+    padding: 15px;
+    border: 0;
+    border-radius: 16px;
+    color: #666;
+    background: rgba(255,255,255,.78);
+  }
+  .type-btn.active, .pin-btn.active {
+    color: #fff;
+    background: linear-gradient(135deg, #f472b6, #a78bfa);
+  }
+  .post-admin-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px;
+    margin-bottom: 10px;
+    border-radius: 18px;
+    background: rgba(255,255,255,.7);
+  }
+  .post-admin-row div { flex: 1; min-width: 0; }
+  .post-admin-row b { display: block; }
+  .post-admin-row small { color: #888; }
+  .mini-btn {
+    padding: 8px 12px;
+    border: 0;
+    border-radius: 10px;
+    color: #fff;
+    background: #f9a8d4;
+  }
+  .mini-btn.del { background: #fca5a5; }
+  .logout-btn {
+    width: 100%;
+    padding: 16px;
+    border: 0;
+    border-radius: 18px;
+    color: #999;
+    background: rgba(255,255,255,.55);
+    font-size: 18px;
+  }
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: 90px;
+    z-index: 99;
+    max-width: calc(100vw - 32px);
+    transform: translateX(-50%) translateY(12px);
+    padding: 13px 20px;
+    border-radius: 999px;
+    color: #fff;
+    background: rgba(30, 20, 40, .86);
+    opacity: 0;
+    pointer-events: none;
+    transition: .2s;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  @media (max-width: 640px) {
+    .top-title { font-size: 20px; }
+    .pill { padding: 9px 13px; font-size: 14px; }
+    .heart-btn { width: 46px; }
+    .hero-card { padding: 26px 18px 18px; }
+    .version-row { gap: 8px; }
+    .version-btn { min-height: 56px; font-size: 17px; }
+    .card { padding: 19px; }
+    .post-title { font-size: 24px; }
+    .nine-grid { gap: 12px; }
+    .grid-cell { border-radius: 20px; font-size: 25px; }
+    .grid-cell small { font-size: 28px; }
+    .form-row { grid-template-columns: 1fr; }
+    .send-btn { width: 100%; }
+    .two-col { grid-template-columns: 1fr; }
+    .stats { grid-template-columns: repeat(4, 1fr); }
+    .stat b { font-size: 24px; }
+    .stat span { font-size: 12px; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <button class="back" aria-label="返回">‹</button>
+    <div class="top-title">梁未安 · 网页版</div>
+    <button class="pill" onclick="showPage('home')">网页内体验</button>
+    <button class="heart-btn" aria-label="喜欢">♡</button>
+  </header>
+  <main>
+    <section class="page active" id="page-home">
+      <div class="hero-card">
+        <div class="hero-title">
+          <strong>梁未安</strong>
+          <span>love you</span>
+        </div>
+        <div class="hero-tag">你✧我 · 今天也要亮亮的</div>
+        <div class="rainbow-line"></div>
+      </div>
+      <div class="version-row">
+        <button class="version-btn" onclick="setVersion(this,'emo版')">emo版</button>
+        <button class="version-btn" onclick="setVersion(this,'治愈版')">治愈版</button>
+        <button class="version-btn active" onclick="setVersion(this,'梁未安')">梁未安</button>
+      </div>
+      <article class="card">
+        <div class="meta">♪ 声音 · 2026-12-29 23:30</div>
+        <h2 class="post-title">旁人再优秀都和我无关</h2>
+        <div class="en-title">Nothing else matters</div>
+        <p class="post-text">你永远是我眼里最闪的那束光。你不用和任何人比，在我这里你永远独一无二。</p>
+        <div class="actions">
+          <button class="action">阅读</button>
+          <button class="action" onclick="changeStat('likes',1)">♡ <span class="like-count">0</span></button>
+          <button class="action" onclick="changeStat('favs',1)">☆ <span class="fav-count">0</span></button>
+          <button class="action">↗</button>
+        </div>
+      </article>
+      <article class="card">
+        <div class="meta">✣ 图文 · 2026-12-29 09:12</div>
+        <h2 class="post-title">今天也要亮亮的</h2>
+        <div class="en-title">Shine today too</div>
+        <p class="post-text">你✿我 · 今天也要亮亮的。把喜欢的事做久一点，把不值得的事放轻一点。</p>
+        <div class="actions">
+          <button class="action">阅读</button>
+          <button class="action" onclick="changeStat('likes',1)">♡ <span class="like-count">0</span></button>
+          <button class="action" onclick="changeStat('favs',1)">☆ <span class="fav-count">0</span></button>
+          <button class="action">↗</button>
+        </div>
+      </article>
+      <article class="card">
+        <div class="meta">✎ 文字 · 2026-12-28 21:00</div>
+        <h2 class="post-title">就这样吧</h2>
+        <div class="en-title">Just let it be</div>
+        <p class="post-text">故事写到这刚刚好，再往下就是打扰。灯留一盏就好，不必照亮整夜。</p>
+        <div class="actions">
+          <button class="action">阅读</button>
+          <button class="action" onclick="changeStat('likes',1)">♡ <span class="like-count">0</span></button>
+          <button class="action" onclick="changeStat('favs',1)">☆ <span class="fav-count">0</span></button>
+          <button class="action">↗</button>
+        </div>
+      </article>
+      <h3 class="section-title">作者随手写</h3>
+      <div class="note-card">旁人再优秀都和我无关，你永远是我眼里最闪的那束光。</div>
+      <div class="note-card">你不用和任何人比，在我这里你永远独一无二。</div>
+      <div class="card stats">
+        <div class="stat"><b id="stat-views">0</b><span>总浏览</span></div>
+        <div class="stat"><b id="stat-today">0</b><span>今日到访</span></div>
+        <div class="stat"><b id="stat-likes">2</b><span>赞藏</span></div>
+        <div class="stat"><b id="stat-messages">0</b><span>留言</span></div>
+      </div>
+    </section>
+    <section class="page" id="page-grid">
+      <h2 class="center-title">梁未安</h2>
+      <div class="nine-grid">
+        <button class="grid-cell g1"><small>☀</small>晴</button>
+        <button class="grid-cell g2"><small>☕</small>慢</button>
+        <button class="grid-cell g3"><small>✎</small>写</button>
+        <button class="grid-cell g4"><small>☂</small>雨</button>
+        <button class="grid-cell g5"><small>✣</small>书</button>
+        <button class="grid-cell g6"><small>☾</small>夜</button>
+        <button class="grid-cell g7"><small>♪</small>歌</button>
+        <button class="grid-cell g8"><small>✉</small>信</button>
+        <button class="grid-cell g9"><small>☆</small>星</button>
+      </div>
+    </section>
+    <section class="page" id="page-music">
+      <h2 class="center-title">作品原声</h2>
+      <div style="text-align:center;color:#888;font-size:18px;margin-top:-12px">作品原声 3</div>
+      <div class="card player-card" id="player-card">
+        <div class="disc">♫</div>
+        <div class="player-name"><b>梁未安</b> ✧ 梁未安的作品原声</div>
+        <div class="play-row">
+          <button class="play-btn" id="play-btn">▶</button>
+          <div class="bars"><i></i><i></i><i></i><i></i><i></i></div>
+        </div>
+      </div>
+      <h3 class="section-title">作品原声 3</h3>
+      <div class="track-row">
+        <div class="flower">✿</div>
+        <div class="track-info">
+          <b>梁未安</b> ✧ 梁未安的作品原声
+          <div>2026-12-30 02:10</div>
+        </div>
+        <button class="like-btn" onclick="changeStat('likes',1)">♡ 1</button>
+      </div>
+      <div class="track-row">
+        <div class="flower">✿</div>
+        <div class="track-info">
+          <b>梁未安</b> ✧ 梁未安的作品原声
+          <div>2026-12-30 01:24</div>
+        </div>
+        <button class="like-btn" onclick="changeStat('likes',1)">♡ 1</button>
+      </div>
+      <div class="track-row">
+        <div class="flower">✿</div>
+        <div class="track-info">
+          <b>梁未安</b> ✧ 梁未安的作品原声
+          <div>2026-12-28 20:00</div>
+        </div>
+        <button class="like-btn" style="background:#e9d5ff;color:#777" onclick="changeStat('favs',1)">♡ 0</button>
+      </div>
+      <div class="notice">
+        ♫<br>
+        只有作者可以发布 / 上传歌曲，游客可浏览、点赞、收藏、留言
+      </div>
+    </section>
+    <section class="page" id="page-author">
+      <div id="author-login">
+        <div class="login-note">
+          这是作者更新页<br>
+          请输入作者密码解锁
+        </div>
+        <div style="height:24px"></div>
+        <input id="author-password" type="password" placeholder="作者密码">
+        <button class="unlock-btn" onclick="unlockAuthor()">解锁</button>
+      </div>
+      <div id="author-panel" style="display:none">
+        <div class="card">
+          <h2>全站标题 / 文案设置</h2>
+          <div class="two-col">
+            <div>
+              <div class="field-label">网站 / 顶栏标题</div>
+              <input value="梁未安 · 网页版">
+            </div>
+            <div>
+              <div class="field-label">首页大标题</div>
+              <input value="梁未安">
+            </div>
+            <div>
+              <div class="field-label">首页签名</div>
+              <input value="你✧我 · 今天也要亮亮的">
+            </div>
+            <div>
+              <div class="field-label">右上角小标签</div>
+              <input value="网页内体验">
+            </div>
+            <div>
+              <div class="field-label">切换栏 1 / emo 版</div>
+              <input value="emo版">
+            </div>
+            <div>
+              <div class="field-label">切换栏 2 / 治愈版</div>
+              <input value="治愈版">
+            </div>
+            <div>
+              <div class="field-label">切换栏 3 / 梁未安</div>
+              <input value="梁未安">
+            </div>
+            <div>
+              <div class="field-label">作者随手写标题</div>
+              <input value="作者随手写">
+            </div>
+            <div>
+              <div class="field-label">九宫格页标题</div>
+              <input value="梁未安">
+            </div>
+            <div>
+              <div class="field-label">作品列表标题</div>
+              <input value="作品">
+            </div>
+            <div>
+              <div class="field-label">原声页标题</div>
+              <input value="作品原声">
+            </div>
+            <div>
+              <div class="field-label">原声播放器名</div>
+              <input value="梁未安的作品原声">
+            </div>
+            <div>
+              <div class="field-label">我的收藏标题</div>
+              <input value="我的">
+            </div>
+            <div>
+              <div class="field-label">作者页标题</div>
+              <input value="作者更新">
+            </div>
+            <div>
+              <div class="field-label">留言墙标题</div>
+              <input value="留言墙">
+            </div>
+            <div>
+              <div class="field-label">底栏 · 主页</div>
+              <input value="主页">
+            </div>
+            <div>
+              <div class="field-label">底栏 · 页面</div>
+              <input value="页面">
+            </div>
+            <div>
+              <div class="field-label">底栏 · 原声</div>
+              <input value="原声">
+            </div>
+            <div>
+              <div class="field-label">底栏 · 作者</div>
+              <input value="作者">
+            </div>
+            <div>
+              <div class="field-label">底栏 · 留言</div>
+              <input value="留言">
+            </div>
+            <div>
+              <div class="field-label">统计 · 总浏览</div>
+              <input value="总浏览">
+            </div>
+            <div>
+              <div class="field-label">统计 · 今日到访</div>
+              <input value="今日到访">
+            </div>
+            <div>
+              <div class="field-label">统计 · 赞藏</div>
+              <input value="赞藏">
+            </div>
+            <div>
+              <div class="field-label">统计 · 留言</div>
+              <input value="留言">
+            </div>
+          </div>
+          <div class="field-label">作者解锁提示</div>
+          <input value="这是作者更新页，请输入作者密码">
+          <div class="field-label">游客发歌提示</div>
+          <input value="只有作者可以发布 / 上传歌曲">
+          <div class="field-label">游客发歌副提示</div>
+          <input value="游客可浏览、点赞、收藏、留言">
+          <div class="field-label">海报底部签名</div>
+          <input value="你✧我 · 今天也要亮亮的">
+          <button class="save-btn" onclick="toast('文案已保存到本机')">保存全部文案</button>
+        </div>
+        <div class="card">
+          <h2>九宫格图片 / 文字</h2>
+          <p>游客不能修改；这里和「页面」里的九宫格共用同一份数据。</p>
+          <button class="save-btn" style="background:#d8b4fe" onclick="showPage('grid')">去九宫格编辑</button>
+        </div>
+        <div class="card">
+          <h2>发布新内容</h2>
+          <div class="field-label">标题</div>
+          <input id="new-title" value="就这样吧">
+          <div class="field-label">英文小标</div>
+          <input id="new-en" value="Just let it be">
+          <div class="field-label">类型</div>
+          <div class="type-row">
+            <button class="type-btn active" onclick="selectType(this)">文字</button>
+            <button class="type-btn" onclick="selectType(this)">图文</button>
+            <button class="type-btn" onclick="selectType(this)">声音</button>
+          </div>
+          <div class="field-label">置顶</div>
+          <div class="pin-row">
+            <button class="pin-btn" onclick="selectPin(this)">📌 置顶</button>
+            <button class="pin-btn active" onclick="selectPin(this)">不置顶</button>
+          </div>
+          <div class="field-label">正文</div>
+          <textarea id="new-body"></textarea>
+          <div class="field-label">英文正文</div>
+          <textarea id="new-en-body"></textarea>
+          <div class="field-label">封面直链</div>
+          <input placeholder="图片地址">
+          <div class="field-label">配乐直链</div>
+          <input placeholder="音频地址">
+          <div class="field-label">上传封面 / 音频</div>
+          <input type="file">
+          <button class="publish-btn" onclick="toast('已发布到本机页面')">发布更新</button>
+        </div>
+        <div class="card">
+          <h2>已发布 3</h2>
+          <div class="post-admin-row">
+            <div><b>旁人再优秀都和我无关</b><small>2026-12-29 23:30</small></div>
+            <button class="mini-btn" onclick="toast('编辑模式')">改</button>
+            <button class="mini-btn del" onclick="toast('已删除')">删</button>
+          </div>
+          <div class="post-admin-row">
+            <div><b>今天也要亮亮的</b><small>2026-12-29 09:12</small></div>
+            <button class="mini-btn" onclick="toast('编辑模式')">改</button>
+            <button class="mini-btn del" onclick="toast('已删除')">删</button>
+          </div>
+          <div class="post-admin-row">
+            <div><b>就这样吧</b><small>2026-12-28 21:00</small></div>
+            <button class="mini-btn" onclick="toast('编辑模式')">改</button>
+            <button class="mini-btn del" onclick="toast('已删除')">删</button>
+          </div>
+          <button class="logout-btn" onclick="logoutAuthor()">退出作者模式</button>
+        </div>
+      </div>
+    </section>
+    <section class="page" id="page-message">
+      <h2 class="center-title">留言墙</h2>
+      <div class="form-row">
+        <input id="msg-name" value="梁未安" placeholder="昵称">
+        <input id="msg-text" value="宝宝" placeholder="写一句就好">
+        <button class="send-btn" onclick="sendMessage()">发送</button>
+      </div>
+      <h3 class="section-title" id="message-count">留言墙 1</h3>
+      <div class="card" id="message-list">
+        <div style="color:#db2777;font-weight:800">梁未安</div>
+        <p style="font-size:20px">写一句就好，这里留给你。</p>
+        <div style="color:#999">2026-12-28 20:10</div>
+      </div>
+    </section>
+  </main>
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-page="home"><span class="icon">⌂</span>主页</button>
+    <button class="nav-btn" data-page="grid"><span class="icon">▦</span>页面</button>
+    <button class="nav-btn" data-page="music"><span class="icon">♪</span>原声</button>
+    <button class="nav-btn" data-page="author"><span class="icon">✎</span>作者</button>
+    <button class="nav-btn" data-page="message"><span class="icon">✉</span>留言</button>
+  </nav>
+</div>
+<div class="toast" id="toast"></div>
+<audio id="audio">
+<script>
+  const AUTHOR_PASSWORD = "liangwean.216";
+  function showPage(name) {
+    document.querySelectorAll(".page").forEach(page => page.classList.remove("active"));
+    document.getElementById("page-" + name).classList.add("active");
+    document.querySelectorAll(".nav-btn").forEach(btn => {
+      btn.classList.toggle("active", btn.dataset.page === name);
+    });
+    window.scrollTo({ top: 0 });
+  }
+  document.querySelectorAll(".nav-btn").forEach(btn => {
+    btn.addEventListener("click", () => showPage(btn.dataset.page));
+  });
+  function setVersion(btn, name) {
+    document.querySelectorAll(".version-btn").forEach(item => item.classList.remove("active"));
+    btn.classList.add("active");
+    toast("已切换：" + name);
+  }
+  function changeStat(key, amount) {
+    const el = document.getElementById("stat-" + key);
+    el.textContent = Number(el.textContent) + amount;
+  }
+  function unlockAuthor() {
+    const input = document.getElementById("author-password");
+    if (input.value === AUTHOR_PASSWORD) {
+      document.getElementById("author-login").style.display = "none";
+      document.getElementById("author-panel").style.display = "block";
+      toast("解锁成功");
+    } else {
+      toast("密码不正确");
+    }
+  }
+  function logoutAuthor() {
+    document.getElementById("author-login").style.display = "block";
+    document.getElementById("author-panel").style.display = "none";
+    document.getElementById("author-password").value = "";
+    showPage("home");
+  }
+  function selectType(btn) {
+    btn.parentElement.querySelectorAll(".type-btn").forEach(item => item.classList.remove("active"));
+    btn.classList.add("active");
+  }
+  function selectPin(btn) {
+    btn.parentElement.querySelectorAll(".pin-btn").forEach(item => item.classList.remove("active"));
+    btn.classList.add("active");
+  }
+  function sendMessage() {
+    const name = document.getElementById("msg-name").value.trim();
+    const text = document.getElementById("msg-text").value.trim();
+    if (!name || !text) return toast("昵称和留言都要填写");
+    const list = document.getElementById("message-list");
+    const item = document.createElement("div");
+    item.style.marginBottom = "22px";
+    item.innerHTML = `
+      <div style="color:#db2777;font-weight:800"></div>
+      <p style="font-size:20px;margin:10px 0"></p>
+      <div style="color:#999"></div>
+    `;
+    item.querySelector("div").textContent = name;
+    item.querySelector("p").textContent = text;
+    item.querySelector("div:last-child").textContent = new Date().toLocaleString("zh-CN");
+    list.prepend(item);
+    const count = list.children.length;
+    document.getElementById("message-count").textContent = "留言墙 " + count;
+    document.getElementById("stat-messages").textContent = count;
+    toast("留言已添加到本机");
+  }
+  const playBtn = document.getElementById("play-btn");
+  const playerCard = document.getElementById("player-card");
+  playBtn.addEventListener("click", () => {
+    const playing = playerCard.classList.toggle("playing");
+    playBtn.textContent = playing ? "Ⅱ" : "▶";
+    toast(playing ? "动画播放中；接入音频地址后可播放声音" : "已暂停");
+  });
+  let toastTimer;
+  function toast(text) {
+    const el = document.getElementById("toast");
+    el.textContent = text;
+    el.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove("show"), 1800);
+  }
+</script>
+</body>
+</html>
